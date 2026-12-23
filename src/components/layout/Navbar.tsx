@@ -244,8 +244,7 @@ function DesktopMenu() {
   const close = () => setActiveMenu(null);
 
   return (
-    <div className="hidden items-center gap-6 lg:flex">
-      <TopLink href="/">Home</TopLink>
+    <div className="hidden items-center gap-6 lg:flex">      
       <TopLink href="/about">About</TopLink>
 
       <div onMouseEnter={() => enter("services")} onMouseLeave={leave}>
@@ -303,13 +302,13 @@ function Brand({ logos }: { logos: ActiveLogos | null }) {
 export default function Navbar({ logos }: { logos: ActiveLogos | null }) {
   return (
     <header className="sticky top-0 z-40 bg-foreground text-canvas">
-      <Container className="flex h-20 items-center justify-between">
+      <Container className="flex h-20  items-center justify-between">
         <Brand logos={logos} />
 
         <DesktopMenu />
 
         <div className="flex items-center gap-4">
-          <div className="hidden lg:block">
+          <div>
             <AskAI />
           </div>
           <Link

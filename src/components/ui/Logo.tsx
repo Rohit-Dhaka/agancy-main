@@ -1,23 +1,10 @@
-"use client";
-import Link from "next/link";
-import { useSite } from "@/components/providers/SiteProvider";
+import LogoName from "@/assets/images/LogoName.svg";
 import { cn } from "@/lib/utils";
 
+// Fallback logo, without a link because the navbar already wraps it in one
 export default function Logo({ className }: { className?: string }) {
-  const { info, logo } = useSite();
-
   return (
-    <Link href="/" aria-label={info.siteName} className={cn("flex items-center", className)}>
-      {logo?.logo ? (
-        <>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={logo.logo} alt={logo.alt} className="hidden h-9 w-auto sm:block" />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={logo.logoIcon ?? logo.logo} alt={logo.alt} className="h-9 w-auto sm:hidden" />
-        </>
-      ) : (
-        <span className="font-heading text-xl font-bold">{info.siteName}</span>
-      )}
-    </Link>
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={LogoName.src} alt="Atmo Code" className={cn("h-8 w-auto", className)} />
   );
 }

@@ -1,66 +1,168 @@
 "use client";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Mail, Phone, MapPin } from "lucide-react";
-import { navLinks, services } from "@/lib/site";
+import { Mail, Phone } from "lucide-react";
+import { Facebook, Instagram, LinkedinIcon, Reddit, XTwitter, YouTube } from "@/assets/icons/icons";
+import LogoName from "@/assets/images/LogoName.svg";
 import { useSite } from "@/components/providers/SiteProvider";
 import Container from "@/components/ui/Container";
 import Logo from "@/components/ui/Logo";
-import NewsletterForm from "@/components/forms/NewsletterForm";
+import { getActiveLogos, type ActiveLogos } from "@/lib/api";
+import { config } from "@/lib/config";
+
+const socials = [
+  { name: "LinkedIn", href: "https://www.linkedin.com/company/atmo-code/?viewAsMember=true", Icon: LinkedinIcon },
+  { name: "Facebook", href: "https://www.facebook.com/profile.php?id=61591380101361", Icon: Facebook },
+  { name: "X", href: "https://x.com/atmocode", Icon: XTwitter },
+  { name: "Reddit", href: "https://www.reddit.com/user/atmocode/", Icon: Reddit },
+  { name: "Instagram", href: "https://www.instagram.com/atmocode.io/", Icon: Instagram },
+  { name: "YouTube", href: "https://www.youtube.com/@atmocode", Icon: YouTube },
+];
+
+type FooterLink = { label: string; href: string };
+
+const columns: { title: string; links: FooterLink[] }[] = [
+  {
+    title: "Quick Links",
+    links: [
+      { label: "Home", href: "/" },
+      { label: "About", href: "/about" },
+      { label: "Portfolio", href: "/portfolio" },
+      { label: "Solutions", href: "/solutions" },
+      { label: "Blog", href: config.blogUrl },
+    ],
+  },
+  {
+    title: "Services",
+    links: [
+      { label: "UI/UX Design", href: "/services/ui-ux" },
+      { label: "Development", href: "/services/website-development" },
+      { label: "Maintenance", href: "/services/maintenance" },
+      { label: "Web Apps", href: "/services/web-app" },
+      { label: "Hosting", href: "/services/hosting" },
+    ],
+  },
+  {
+    title: "Support",
+    links: [
+      { label: "FAQ", href: "/faq" },
+      { label: "Contact Us", href: "/contact" },
+    ],
+  },
+];
+
+const legal: FooterLink[] = [
+  { label: "Privacy Policy", href: "/privacy-policy" },
+  { label: "Terms & Conditions", href: "/terms-conditions" },
+];
+
+const linkCls = [
+  "group relative inline-block pb-1 text-sm opacity-70 transition-opacity duration-300 hover:opacity-100 active:opacity-100",
+  "after:absolute after:bottom-0 after:left-0 after:h-px after:w-full after:origin-right after:scale-x-0 after:bg-primary after:transition-transform after:duration-500",
+  "hover:after:origin-left hover:after:scale-x-100 active:after:origin-left active:after:scale-x-100",
+].join(" ");
+
+function FooterNavLink({ label, href }: FooterLink) {
+  return (
+    <Link href={href} className={linkCls}>
+      {label}
+      <span className="absolute -right-2 -bottom-[2px] h-[5px] w-[5px] scale-0 rounded-full bg-primary transition-transform duration-300 group-hover:scale-100 group-hover:delay-300 group-active:scale-100" />
+    </Link>
+  );
+}
+
+function Column({ title, links, className = "" }: { title: string; links: FooterLink[]; className?: string }) {
+  return (
+    <nav aria-label={title} className={className}>
+      <h3 className="pb-4 text-sm font-bold tracking-wide">{title}</h3>
+      <ul className="flex flex-col gap-3">
+        {links.map((link) => (
+          <li key={link.label}>
+            <FooterNavLink {...link} />
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
 
 export default function Footer() {
   const { info } = useSite();
-  const social = Object.entries(info.social ?? {}).filter(([, url]) => url);
+  const [logos, setLogos] = useState<ActiveLogos | null>(null);
+
+  useEffect(() => {
+    getActiveLogos().then(setLogos);
+  }, []);
+
+  // Navbar ki tarah: dark variant, na ho to light
+  const logo = logos?.dark ?? logos?.light;
 
   return (
-    <footer className="bg-foreground text-canvas/70">
-      <Container className="grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-4">
-        <div>
-          <Logo className="text-canvas" />
-          {info.tagline && <p className="mt-3 text-sm">{info.tagline}</p>}
-          {social.length > 0 && (
-            <div className="mt-4 flex flex-wrap gap-3 text-sm capitalize">
-              {social.map(([name, url]) => (
-                <a key={name} href={url} target="_blank" rel="noopener noreferrer" className="hover:text-canvas">
-                  {name}
-                </a>
-              ))}
+    <footer className="bg-(--neutral-900) text-(--neutral-0)">
+      <Container className="pt-8 sm:pt-10">
+        <div className="rounded-2xl bg-gradient-to-b from-transparent sm:to-(--neutral-0) sm:p-px">
+          <div className="rounded-2xl bg-(--neutral-900) pt-8 sm:px-8 sm:pt-12 lg:px-[50px] lg:pt-[80px]">
+            <div className="grid gap-12 pb-10 lg:grid-cols-[1fr_1.4fr] lg:gap-24 lg:pb-[60px]">
+              <div>
+                {logo ? (
+                  <Link href="/" aria-label="Home" className="inline-block">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={logo.url} alt={logo.alt || "Logo"} className="h-10 w-auto max-w-48 object-contain" />
+                  </Link>
+                ) : (
+                  <Logo className="text-(--neutral-0)" />
+                )}
+
+                <p className="max-w-sm pt-3 text-sm opacity-70">
+                  {info.tagline || "We design and develop modern websites, web applications, and digital solutions for growing businesses."}
+                </p>
+
+                <div className="space-y-2 pt-5 text-sm opacity-70">
+                  {info.email && (
+                    <a href={`mailto:${info.email}`} className="flex items-center gap-3">
+                      <Mail size={16} /> {info.email}
+                    </a>
+                  )}
+                  {info.phone && (
+                    <a href={`tel:${info.phone}`} className="flex items-center gap-3">
+                      <Phone size={16} /> {info.phone}
+                    </a>
+                  )}
+                </div>
+
+                <div className="flex flex-wrap gap-4 pt-6">
+                  {socials.map(({ name, href, Icon }) => (
+                    <a key={name} href={href} target="_blank" rel="noopener noreferrer" aria-label={name} className="duration-300 hover:-translate-y-1 hover:scale-110">
+                      <Icon />
+                    </a>
+                  ))}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 content-start gap-x-8 gap-y-10 sm:grid-cols-3">
+                {columns.map((column) => (
+                  <Column key={column.title} {...column} />
+                ))}
+                <Column title="Legal" links={legal} className="sm:hidden" />
+              </div>
             </div>
-          )}
+
+            <div className="h-px w-full bg-gradient-to-r from-transparent via-(--neutral-0) to-transparent" />
+
+            <div className="flex flex-col items-center gap-3 py-5 text-center text-sm md:flex-row md:justify-between md:text-left">
+              <p>© {new Date().getFullYear()} Atmo Code. All rights reserved.</p>
+              <div className="hidden gap-5 sm:flex">
+                {legal.map((link) => (
+                  <FooterNavLink key={link.label} {...link} />
+                ))}
+              </div>
+            </div>
+          </div>
         </div>
 
-        <div>
-          <h4 className="mb-3 font-semibold text-canvas">Quick Links</h4>
-          <ul className="space-y-2 text-sm">
-            {navLinks.map((l) => (
-              <li key={l.href}><Link href={l.href} className="hover:text-canvas">{l.label}</Link></li>
-            ))}
-          </ul>
-          <h4 className="mb-3 mt-6 font-semibold text-canvas">Services</h4>
-          <ul className="space-y-2 text-sm">
-            {services.slice(0, 4).map((s) => (
-              <li key={s.title}><Link href="/services" className="hover:text-canvas">{s.title}</Link></li>
-            ))}
-          </ul>
-        </div>
-
-        <div>
-          <h4 className="mb-3 font-semibold text-canvas">Contact</h4>
-          <ul className="space-y-3 text-sm">
-            {info.email && <li className="flex gap-2"><Mail className="h-4 w-4 shrink-0" />{info.email}</li>}
-            {info.phone && <li className="flex gap-2"><Phone className="h-4 w-4 shrink-0" />{info.phone}</li>}
-            {info.address && <li className="flex gap-2"><MapPin className="h-4 w-4 shrink-0" />{info.address}</li>}
-          </ul>
-        </div>
-
-        <div>
-          <h4 className="mb-3 font-semibold text-canvas">Newsletter</h4>
-          <p className="mb-3 text-sm">Updates aur offers seedha inbox me.</p>
-          <NewsletterForm />
-        </div>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={LogoName.src} alt="Atmo Code" className="h-auto w-full" />
       </Container>
-      <div className="border-t border-canvas/10 py-5 text-center text-sm">
-         All rights reserved./
-      </div>
     </footer>
   );
 }
