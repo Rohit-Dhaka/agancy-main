@@ -268,10 +268,20 @@ html[data-theme="dark"] {
   line-height: 1.5;
   text-align: left;
 }
+/* globals.css */
+:root {
+  --color-whatsapp: #25d366;
+}
+
+/* Tailwind v4 only */
+@theme inline {
+  --color-whatsapp: var(--color-whatsapp);
+}
 .prose-post .glossary-term:hover .glossary-tip,
 .prose-post .glossary-term:focus .glossary-tip {
   display: block;
 }
+
 html,
 body {
   overflow-x: clip;
