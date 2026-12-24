@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { ArrowLeft, ExternalLink } from "lucide-react";
@@ -70,7 +71,29 @@ function Shot({ label, image }: { label: string; image?: ImageInfo }) {
   );
 }
 
-export default async function ProjectPage({ params }: PageProps) {
+// Shown while the project loads
+function ProjectSkeleton() {
+  return (
+    <main className="min-h-screen bg-canvas pb-24 pt-28">
+      <div className="mx-auto w-full max-w-7xl animate-pulse px-4 sm:px-6 lg:px-8">
+        <div className="h-10 w-2/3 rounded-xl bg-surface" />
+        <div className="mt-4 h-5 w-1/2 rounded-lg bg-surface" />
+        <div className="mt-10 aspect-video w-full rounded-3xl bg-surface" />
+      </div>
+    </main>
+  );
+}
+
+// params and the fetch are only known at request time, so they stay inside Suspense
+export default function ProjectPage({ params }: PageProps) {
+  return (
+    <Suspense fallback={<ProjectSkeleton />}>
+      <ProjectContent params={params} />
+    </Suspense>
+  );
+}
+
+async function ProjectContent({ params }: PageProps) {
   const { slug } = await params;
   const result = await getProject(slug);
 
