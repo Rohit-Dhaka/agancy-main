@@ -1,6 +1,5 @@
 "use client";
-
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Mail, Phone } from "lucide-react";
 import { Facebook, Instagram, LinkedinIcon, Reddit, XTwitter, YouTube } from "@/assets/icons/icons";
@@ -86,13 +85,9 @@ function Column({ title, links, className = "" }: { title: string; links: Footer
     </nav>
   );
 }
-const subscribe = () => () => {};
-const getYear = () => new Date().getFullYear();
-const getServerYear = () => 2026;
 
 export default function Footer() {
   const { info } = useSite();
-  const year = useSyncExternalStore(subscribe, getYear, getServerYear);
   const [logos, setLogos] = useState<ActiveLogos | null>(null);
 
   useEffect(() => {
@@ -154,8 +149,8 @@ export default function Footer() {
 
             <div className="h-px w-full bg-gradient-to-r from-transparent via-(--neutral-0) to-transparent" />
 
-            <div className="flex flex-col items-center gap-3 py-5 text-center text-sm md:flex-row md:justify-between md:text-left">              
-              <p>© {year} Atmo Code. All rights reserved.</p>
+            <div className="flex flex-col items-center gap-3 py-5 text-center text-sm md:flex-row md:justify-between md:text-left">
+              <p> Atmo Code. All rights reserved.</p>
               <div className="hidden gap-5 sm:flex">
                 {legal.map((link) => (
                   <FooterNavLink key={link.label} {...link} />
