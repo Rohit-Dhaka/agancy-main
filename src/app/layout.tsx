@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { DM_Sans, Quicksand } from "next/font/google";
 import "./globals.css";
 import SiteProvider from "@/components/providers/SiteProvider";
@@ -24,7 +25,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body className="bg-canvas font-body text-foreground antialiased">
         <SiteProvider>
           <AnnouncementBar />
-          <Navbar logos={logos} />
+          {/* Navbar usePathname() use karta hai, isliye Suspense zaroori hai */}
+          <Suspense fallback={null}>
+            <Navbar logos={logos} />
+          </Suspense>
           <main>{children}</main>
           <Footer />
         </SiteProvider>
