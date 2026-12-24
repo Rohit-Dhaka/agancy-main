@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import Link from "next/link";
+import { cacheLife } from "next/cache";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import Container from "@/components/ui/Container";
 import Button from "@/components/ui/Button";
@@ -60,14 +61,23 @@ function Pin({ project, index }: { project: ProjectCard; index: number }) {
   );
 }
 
-export default async function FeaturedProjects() {
-  let items: ProjectCard[] = [];
+// Cached, so the fetch can run while the page is prerendered
+async function getFeaturedProjects(): Promise<ProjectCard[]> {
+  "use cache";
 
   try {
-    ({ items } = await getProjects({ featured: true, sort: "featured", limit: 9 }));
+    const { items } = await getProjects({ featured: true, sort: "featured", limit: 9 });
+    cacheLife("hours");
+    return items;
   } catch (error) {
     console.error("Could not load featured projects", error);
+    cacheLife("minutes"); // try again soon
+    return [];
   }
+}
+
+export default async function FeaturedProjects() {
+  const items = await getFeaturedProjects();
 
   // No featured projects or the API failed: hide the whole section
   if (items.length === 0) return null;
