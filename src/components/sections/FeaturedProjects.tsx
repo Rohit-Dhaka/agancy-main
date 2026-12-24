@@ -61,9 +61,15 @@ function Pin({ project, index }: { project: ProjectCard; index: number }) {
 }
 
 export default async function FeaturedProjects() {
-  const { items } = await getProjects({ featured: true, sort: "featured", limit: 9 });
+  let items: ProjectCard[] = [];
 
-  // No featured projects yet: hide the whole section
+  try {
+    ({ items } = await getProjects({ featured: true, sort: "featured", limit: 9 }));
+  } catch (error) {
+    console.error("Could not load featured projects", error);
+  }
+
+  // No featured projects or the API failed: hide the whole section
   if (items.length === 0) return null;
 
   return (

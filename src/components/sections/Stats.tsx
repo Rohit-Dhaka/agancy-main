@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { CalendarCheck, HeartHandshake, Star, Users } from "lucide-react";
 import { Autoplay } from "swiper/modules";
 import { Swiper, SwiperSlide } from "swiper/react";
@@ -137,23 +137,32 @@ export default function Stats() {
 
         {/* Mobile: one card at a time, changes every 1.8 seconds */}
         <div className="sm:hidden">
-          <Swiper
-            modules={[Autoplay]}
-            slidesPerView={1}
-            spaceBetween={16}
-            loop
-            grabCursor
-            speed={350}
-            autoplay={{ delay: 1800, disableOnInteraction: false }}
-            onSwiper={setSwiper}
-            onSlideChange={(s) => setActive(s.realIndex)}
+          {/* Swiper reads the current time while rendering, so it needs Suspense */}
+          <Suspense
+            fallback={
+              <div className="py-2">
+                <StatCard stat={stats[0]} />
+              </div>
+            }
           >
-            {stats.map((stat) => (
-              <SwiperSlide key={stat.label} className="!h-auto py-2">
-                <StatCard stat={stat} />
-              </SwiperSlide>
-            ))}
-          </Swiper>
+            <Swiper
+              modules={[Autoplay]}
+              slidesPerView={1}
+              spaceBetween={16}
+              loop
+              grabCursor
+              speed={350}
+              autoplay={{ delay: 1800, disableOnInteraction: false }}
+              onSwiper={setSwiper}
+              onSlideChange={(s) => setActive(s.realIndex)}
+            >
+              {stats.map((stat) => (
+                <SwiperSlide key={stat.label} className="!h-auto py-2">
+                  <StatCard stat={stat} />
+                </SwiperSlide>
+              ))}
+            </Swiper>
+          </Suspense>
 
           {/* Dots */}
           <div className="mt-4 flex justify-center gap-2" role="group" aria-label="Choose a card">
