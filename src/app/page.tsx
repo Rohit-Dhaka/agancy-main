@@ -1,7 +1,8 @@
 import Hero from "@/components/sections/Hero";
-import FourCards from "@/components/sections/FourCards";
+import Stats from "@/components/sections/Stats";
 import About from "@/components/sections/About";
 import Process from "@/components/sections/Process";
+import FeaturedProjects from "@/components/sections/FeaturedProjects"; 
 import StartProject from "@/components/sections/StartProject";
 import Gallery from "@/components/sections/Gallery";
 import Technologies from "@/components/sections/Technologies";
@@ -15,17 +16,18 @@ export default function Home() {
   return (
     <>
       <Hero />
-      <FourCards />
-      <About />
-      <Process />
-      <StartProject />
-      <Gallery />
-      <Technologies />
-      <Industries />
+      <Stats />
       <Services />
-      <BlogSlider />
+      <FeaturedProjects /> 
+      <Process />
+      <Technologies />
+      <About />
       <Testimonials />
+      <Industries />
+      <Gallery />
+      <BlogSlider />
       <Faq />
+      <StartProject />
     </>
   );
 }

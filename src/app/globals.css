@@ -11,9 +11,9 @@
   --neutral-500: #797980;
   --neutral-600: #58585e;
   --neutral-700: #36363b;
-  --neutral-800: #222225;
-  --neutral-900: #18181a;
-  --neutral-950: #101011;
+  --neutral-800: #1c1c1c;
+  --neutral-900: #0a0a0a;
+  --neutral-950: #000000;
   --neutral-1000: #000000;
 
   --c-canvas: var(--neutral-0);
@@ -69,7 +69,8 @@
     outline: 2px solid var(--c-primary);
     outline-offset: 2px;
   }
-    body {
+
+  body {
     font-family: var(--font-body);
     background: var(--c-canvas);
     color: var(--c-foreground);
@@ -81,7 +82,9 @@
 
 /* Blog article text */
 .prose-post {
-  font-size: 1.0625rem;
+  font-size: var(--prose-size, 1.0625rem);
+  max-width: none;
+  margin-inline: 0;
   line-height: 1.8;
   overflow-wrap: anywhere;
 }
@@ -206,6 +209,68 @@
 }
 .prose-post .code-block pre {
   padding-top: 2.5rem;
+}
+
+/* Reader settings (saved in the browser, set on the <html> tag by reading-settings.tsx) */
+html[data-size="1"] {
+  --prose-size: 0.9375rem;
+}
+html[data-size="2"] {
+  --prose-size: 1rem;
+}
+html[data-size="4"] {
+  --prose-size: 1.1875rem;
+}
+html[data-size="5"] {
+  --prose-size: 1.3125rem;
+}
+html[data-width="narrow"] .prose-post {
+  max-width: 34rem;
+}
+html[data-width="wide"] .prose-post {
+  max-width: none;
+}
+
+/* Dark mode: only the semantic colors change, so no component needs its own dark styles */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --c-canvas: var(--neutral-950);
+  --c-surface: var(--neutral-900);
+  --c-foreground: var(--neutral-50);
+  --c-muted: var(--neutral-400);
+  --c-default: var(--neutral-800);
+  --c-primary: #a78bfa;
+  --c-primary-foreground: var(--neutral-950);
+}
+
+/* Glossary: dotted underline, the meaning shows on hover, keyboard focus or tap */
+.prose-post .glossary-term {
+  position: relative;
+  border-bottom: 1px dotted var(--c-primary);
+  cursor: help;
+}
+.prose-post .glossary-tip {
+  display: none;
+  position: absolute;
+  bottom: calc(100% + 0.5rem);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  width: max-content;
+  max-width: min(18rem, 80vw);
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.625rem;
+  background: var(--c-foreground);
+  color: var(--c-canvas);
+  font-size: 0.875rem;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 1.5;
+  text-align: left;
+}
+.prose-post .glossary-term:hover .glossary-tip,
+.prose-post .glossary-term:focus .glossary-tip {
+  display: block;
 }
 html,
 body {
