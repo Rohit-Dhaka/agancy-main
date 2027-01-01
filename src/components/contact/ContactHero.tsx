@@ -25,8 +25,8 @@ const ContactHero = ({
       <Container className="grid gap-12 py-16 sm:py-24 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-0">
         <div className="flex flex-col items-start lg:pr-10">
           <h1 className="text-4xl font-bold leading-tight sm:text-5xl xl:text-6xl">
-            HELLO, LET&apos;S
-            <span className="sm:block"> BUILD SOMETHING GREAT.</span>
+            Hello, let&apos;s
+            <span className="sm:block"> build something great.</span>
           </h1>
 
           <div className="max-w-xl space-y-3 pt-8">

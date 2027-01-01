@@ -22,6 +22,12 @@ export default function Gallery({ images }: { images: GalleryItem[] }) {
     () => setActive((i) => (i === null ? i : (i + 1) % images.length)),
     [images.length],
   );
+  const COLS: Record<number, string> = {
+  1: "md:grid-cols-1",
+  2: "md:grid-cols-2",
+  3: "md:grid-cols-[560fr_323fr_442fr]",
+  4: "md:grid-cols-[560fr_323fr_442fr]",
+};
 
   useEffect(() => {
     if (active === null) return;
@@ -44,25 +50,41 @@ export default function Gallery({ images }: { images: GalleryItem[] }) {
 
   return (
     <>
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        {images.map((img, i) => (
-          <button
-            key={`${img.url}-${i}`}
-            type="button"
-            onClick={() => setActive(i)}
-            aria-label={`Open image ${i + 1} of ${images.length}`}
-            className="group overflow-hidden rounded-2xl border border-default bg-surface"
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={img.url}
-              alt={img.alt || `Project image ${i + 1}`}
-              loading="lazy"
-              className="aspect-[16/10] w-full object-cover transition-transform duration-300 group-hover:scale-105"
-            />
-          </button>
-        ))}
+    <div className="space-y-4 md:space-y-6">
+  {Array.from({ length: Math.ceil(images.length / 4) }, (_, g) => {
+    const group = images.slice(g * 4, g * 4 + 4);
+    return (
+      <div
+        key={g}
+        className={`grid grid-cols-2 gap-4 md:aspect-[1385/625] md:grid-rows-2 md:gap-6 ${COLS[group.length]}`}
+      >
+        {group.map((img, j) => {
+          const i = g * 4 + j;
+          const tall = j < 2 || group.length === 3;
+          return (
+            <button
+              key={`${img.url}-${i}`}
+              type="button"
+              onClick={() => setActive(i)}
+              aria-label={`Open image ${i + 1} of ${images.length}`}
+              className={`group relative min-h-0 overflow-hidden rounded-2xl bg-surface md:aspect-auto ${
+                j === 0 ? "col-span-2 aspect-square md:col-span-1" : "aspect-[3/4]"
+              } ${tall ? "md:row-span-2" : ""}`}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={img.url}
+                alt={img.alt || `Project image ${i + 1}`}
+                loading="lazy"
+                className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+              />
+            </button>
+          );
+        })}
       </div>
+    );
+  })}
+</div>
 
       {current && (
         <div

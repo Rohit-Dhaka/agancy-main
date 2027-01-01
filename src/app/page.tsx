@@ -16,7 +16,7 @@ export default function Home() {
   return (
     <>
       <Hero />
-      <Stats />
+      {/* <Stats /> */}
       <Services />
       <FeaturedProjects /> 
       <Process />

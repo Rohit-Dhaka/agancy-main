@@ -3,8 +3,9 @@ import type { Metadata } from "next";
 import ContactHero from "@/components/contact/ContactHero";
 import ContactMethods from "@/components/contact/ContactMethods";
 import ContactForm from "@/components/contact/ContactForm";
-import Faq from "@/components/sections/Faq";
+
 import { site } from "@/lib/site";
+import ContactFaq from "@/components/contact/ContactFaq";
 
 export const metadata: Metadata = {
   title: "Contact",
@@ -22,8 +23,8 @@ export default function ContactPage() {
         email={site.email}
         phone={site.phone}
         address={site.address}
-      />
-      <Faq />
+      />  
+      <ContactFaq/>    
     </>
   );
 }

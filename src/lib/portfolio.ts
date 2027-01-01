@@ -37,8 +37,7 @@ export interface ProjectDetail extends ProjectCard {
   services: string[];
   startDate?: string;
   endDate?: string;
-  liveUrl?: string;
-  githubUrl?: string;
+  liveUrl?: string;  
   myRole?: string;
 
   coverImage?: ImageInfo;

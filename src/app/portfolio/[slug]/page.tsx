@@ -1,5 +1,3 @@
-
-
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
@@ -8,6 +6,7 @@ import { ArrowLeft, ExternalLink } from "lucide-react";
 import Gallery from "@/components/portfolio/Gallery";
 import RelatedProjects from "@/components/portfolio/RelatedProjects";
 import ViewTracker from "@/components/portfolio/ViewTracker";
+import { DemoVideo, Reveal, ScoreRing } from "@/components/portfolio/CaseStudyFx";
 import { STATE_LABELS, getProject, imageUrl, type ImageInfo } from "@/lib/portfolio";
 
 interface PageProps {
@@ -35,8 +34,22 @@ function formatDate(value?: string) {
 function Block({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="mt-14">
-      <h2 className="font-heading text-2xl font-bold text-foreground sm:text-3xl">{title}</h2>
-      <div className="mt-5">{children}</div>
+      <Reveal>
+        <h2 className="font-heading text-2xl font-bold text-foreground sm:text-3xl">{title}</h2>
+        <div className="mt-5">{children}</div>
+      </Reveal>
+    </section>
+  );
+}
+
+// Full width row: heading on the left, content on the right
+function Row({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section className="border-b border-default py-10">
+      <Reveal className="grid gap-4 md:grid-cols-[1fr_2fr] md:gap-12">
+        <h2 className="font-heading text-2xl font-bold text-foreground sm:text-3xl">{title}</h2>
+        <div>{children}</div>
+      </Reveal>
     </section>
   );
 }
@@ -57,17 +70,28 @@ function Bullets({ items }: { items: string[] }) {
   );
 }
 
-function Shot({ label, image }: { label: string; image?: ImageInfo }) {
+// Every shot sits in the same size box, so heights always match
+function Shot({
+  label,
+  image,
+  fit = "object-cover",
+}: {
+  label: string;
+  image?: ImageInfo;
+  fit?: "object-cover" | "object-contain";
+}) {
   if (!image) return null;
   return (
     <figure>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={imageUrl(image.url, "f_auto,q_auto,w_900")}
-        alt={image.alt || label}
-        loading="lazy"
-        className="w-full rounded-xl border border-default"
-      />
+      <div className="relative aspect-[16/10] overflow-hidden rounded-xl border border-default bg-surface">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={imageUrl(image.url, "f_auto,q_auto,w_900")}
+          alt={image.alt || label}
+          loading="lazy"
+          className={`absolute inset-0 h-full w-full ${fit}`}
+        />
+      </div>
       <figcaption className="mt-2 text-center text-xs text-muted">{label}</figcaption>
     </figure>
   );
@@ -115,6 +139,7 @@ async function ProjectContent({ params }: PageProps) {
   const vitals = project.scores?.coreWebVitals;
   const hasShots =
     project.screenshots?.desktop || project.screenshots?.tablet || project.screenshots?.mobile;
+  const videoUrl = project.demoVideo?.url?.trim();
 
   const meta = [
     project.clientName && { label: "Client", value: project.clientName },
@@ -123,6 +148,17 @@ async function ProjectContent({ params }: PageProps) {
     { label: "Status", value: STATE_LABELS[project.projectStatus] },
     project.myRole && { label: "Our role", value: project.myRole },
   ].filter(Boolean) as { label: string; value: string }[];
+
+  const story = [
+    { title: "Overview", value: project.overview },
+    { title: "About the client", value: project.clientOverview },
+  ];
+  const process = [
+    { title: "Our solution", value: project.solution },
+    { title: "Our approach", value: project.approach },
+    { title: "Design process", value: project.designProcess },
+    { title: "Development process", value: project.developmentProcess },
+  ];
 
   return (
     <main className="bg-canvas pb-24 pt-28 text-foreground">
@@ -137,38 +173,30 @@ async function ProjectContent({ params }: PageProps) {
           All projects
         </Link>
 
-        {/* Hero */}
-        <header className="mt-6 max-w-3xl">
-          {project.eyebrow && (
-            <p className="text-sm font-medium uppercase tracking-wide text-primary">
-              {project.eyebrow}
-            </p>
-          )}
-          <h1 className="mt-2 font-heading text-4xl font-bold sm:text-5xl">{project.title}</h1>
-          <p className="mt-4 text-lg text-muted">{project.shortDescription}</p>
+        {/* Hero: text on the left, buttons on the right */}
+        <header className="mt-6 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+          <div className="max-w-3xl">
+            {project.eyebrow && (
+              <p className="text-sm font-medium uppercase tracking-wide text-primary">
+                {project.eyebrow}
+              </p>
+            )}
+            <h1 className="mt-2 font-heading text-4xl font-bold sm:text-5xl">{project.title}</h1>
+            <p className="mt-4 text-lg text-muted">{project.shortDescription}</p>
+          </div>
 
-          {(project.liveUrl || project.githubUrl) && (
-            <div className="mt-6 flex flex-wrap gap-3">
+          {(project.liveUrl) && (
+            <div className="flex shrink-0 flex-wrap gap-3 md:justify-end">
               {project.liveUrl && (
                 <a
                   href={project.liveUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground"
+                  className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground transition-transform hover:-translate-y-0.5"
                 >
                   Visit live site <ExternalLink className="h-4 w-4" />
                 </a>
-              )}
-              {project.githubUrl && (
-                <a
-                  href={project.githubUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full border border-default px-5 py-2.5 text-sm font-medium text-foreground"
-                >
-                  View source <ExternalLink className="h-4 w-4" />
-                </a>
-              )}
+              )}           
             </div>
           )}
         </header>
@@ -204,51 +232,37 @@ async function ProjectContent({ params }: PageProps) {
         </div>
 
         {/* Case study */}
-        <div className="max-w-3xl">
-          {project.overview && (
-            <Block title="Overview">
-              <Text value={project.overview} />
-            </Block>
-          )}
-          {project.clientOverview && (
-            <Block title="About the client">
-              <Text value={project.clientOverview} />
-            </Block>
+        <div className="mt-8">
+          {story.map(
+            (s) =>
+              s.value && (
+                <Row key={s.title} title={s.title}>
+                  <Text value={s.value} />
+                </Row>
+              ),
           )}
           {project.objectives.length > 0 && (
-            <Block title="Objectives">
+            <Row title="Objectives">
               <Bullets items={project.objectives} />
-            </Block>
+            </Row>
           )}
           {(project.problem || project.challenges.length > 0) && (
-            <Block title="The challenge">
+            <Row title="The challenge">
               <Text value={project.problem} />
               {project.challenges.length > 0 && (
                 <div className={project.problem ? "mt-4" : ""}>
                   <Bullets items={project.challenges} />
                 </div>
               )}
-            </Block>
+            </Row>
           )}
-          {project.solution && (
-            <Block title="Our solution">
-              <Text value={project.solution} />
-            </Block>
-          )}
-          {project.approach && (
-            <Block title="Our approach">
-              <Text value={project.approach} />
-            </Block>
-          )}
-          {project.designProcess && (
-            <Block title="Design process">
-              <Text value={project.designProcess} />
-            </Block>
-          )}
-          {project.developmentProcess && (
-            <Block title="Development process">
-              <Text value={project.developmentProcess} />
-            </Block>
+          {process.map(
+            (s) =>
+              s.value && (
+                <Row key={s.title} title={s.title}>
+                  <Text value={s.value} />
+                </Row>
+              ),
           )}
         </div>
 
@@ -256,7 +270,10 @@ async function ProjectContent({ params }: PageProps) {
           <Block title="Key features">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {project.keyFeatures.map((f, i) => (
-                <div key={i} className="rounded-2xl border border-default bg-surface p-5">
+                <div
+                  key={i}
+                  className="rounded-2xl border border-default bg-surface p-5 transition-transform duration-300 hover:-translate-y-1"
+                >
                   <h3 className="font-heading text-base font-bold text-foreground">{f.title}</h3>
                   {f.description && <p className="mt-2 text-sm text-muted">{f.description}</p>}
                 </div>
@@ -265,16 +282,7 @@ async function ProjectContent({ params }: PageProps) {
           </Block>
         )}
 
-        {project.demoVideo?.url && (
-          <Block title="Demo">
-            <video
-              src={project.demoVideo.url}
-              controls
-              preload="metadata"
-              className="w-full max-w-4xl rounded-2xl border border-default"
-            />
-          </Block>
-        )}
+        {videoUrl && <DemoVideo key={videoUrl} src={videoUrl} />}
 
         {project.gallery.length > 0 && (
           <Block title="Gallery">
@@ -291,9 +299,9 @@ async function ProjectContent({ params }: PageProps) {
         {hasShots && (
           <Block title="On every device">
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
-              <Shot label="Desktop" image={project.screenshots?.desktop} />
-              <Shot label="Tablet" image={project.screenshots?.tablet} />
-              <Shot label="Mobile" image={project.screenshots?.mobile} />
+              <Shot label="Desktop" fit="object-contain" image={project.screenshots?.desktop} />
+              <Shot label="Tablet" fit="object-contain" image={project.screenshots?.tablet} />
+              <Shot label="Mobile" fit="object-contain" image={project.screenshots?.mobile} />
             </div>
           </Block>
         )}
@@ -309,7 +317,11 @@ async function ProjectContent({ params }: PageProps) {
 
         {project.architectureDiagram && (
           <Block title="Architecture">
-            <Shot label="System architecture" image={project.architectureDiagram} />
+            <Shot
+              label="System architecture"
+              fit="object-contain"
+              image={project.architectureDiagram}
+            />
           </Block>
         )}
 
@@ -326,26 +338,41 @@ async function ProjectContent({ params }: PageProps) {
               </div>
             )}
             {project.outcome && (
-              <div className={`max-w-3xl ${project.results.length > 0 ? "mt-6" : ""}`}>
+              <div className={project.results.length > 0 ? "mt-6" : ""}>
                 <Text value={project.outcome} />
               </div>
             )}
           </Block>
         )}
 
+        {/* Timeline: sticky heading on the left, stacking cards on the right */}
         {project.timeline.length > 0 && (
-          <Block title="Timeline">
-            <ol className="max-w-3xl space-y-6 border-l border-default pl-6">
+          <section className="mt-20 grid gap-8 md:grid-cols-[1fr_2fr] md:gap-12">
+            <div className="md:sticky md:top-28 md:self-start">
+              <h2 className="font-heading text-2xl font-bold text-foreground sm:text-3xl">
+                Timeline
+              </h2>
+              <p className="mt-2 text-sm text-muted">How the project moved, step by step.</p>
+            </div>
+            <ol className="space-y-6">
               {project.timeline.map((t, i) => (
-                <li key={i} className="relative">
-                  <span className="absolute -left-[31px] top-1.5 h-3 w-3 rounded-full bg-primary" />
-                  <p className="font-heading text-base font-bold text-foreground">{t.title}</p>
-                  {t.date && <p className="text-xs text-muted">{formatDate(t.date) || t.date}</p>}
-                  {t.description && <p className="mt-1 text-sm text-muted">{t.description}</p>}
+                <li
+                  key={i}
+                  className="sticky flex gap-5 rounded-2xl border border-default bg-surface p-6 shadow-lg"
+                  style={{ top: `${112 + i * 12}px` }}
+                >
+                  <span className="font-heading text-4xl font-bold text-primary">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  <div>
+                    {t.date && <p className="text-xs text-muted">{formatDate(t.date) || t.date}</p>}
+                    <p className="font-heading text-lg font-bold text-foreground">{t.title}</p>
+                    {t.description && <p className="mt-1 text-sm text-muted">{t.description}</p>}
+                  </div>
                 </li>
               ))}
             </ol>
-          </Block>
+          </section>
         )}
 
         {project.team.length > 0 && (
@@ -363,20 +390,9 @@ async function ProjectContent({ params }: PageProps) {
 
         {(scoreItems.length > 0 || vitals) && (
           <Block title="Quality scores">
-            <div className="grid max-w-3xl grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
               {scoreItems.map((s) => (
-                <div key={s.label}>
-                  <div className="flex justify-between text-sm">
-                    <span className="text-foreground">{s.label}</span>
-                    <span className="font-medium text-foreground">{s.value}</span>
-                  </div>
-                  <div className="mt-1 h-2 overflow-hidden rounded-full bg-surface">
-                    <div
-                      className="h-full rounded-full bg-primary"
-                      style={{ width: `${Math.min(100, Math.max(0, s.value))}%` }}
-                    />
-                  </div>
-                </div>
+                <ScoreRing key={s.label} label={s.label} value={s.value} />
               ))}
             </div>
             {vitals && (vitals.lcp || vitals.cls || vitals.inp) && (
@@ -402,7 +418,7 @@ async function ProjectContent({ params }: PageProps) {
           </p>
           <Link
             href={`/contact?project=${encodeURIComponent(project.title)}`}
-            className="mt-6 inline-flex rounded-full bg-primary px-6 py-3 text-sm font-medium text-primary-foreground"
+            className="mt-6 inline-flex rounded-full bg-primary px-6 py-3 text-sm font-medium text-primary-foreground transition-transform hover:-translate-y-0.5"
           >
             Start a similar project
           </Link>

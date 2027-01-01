@@ -46,8 +46,10 @@
   --color-danger: var(--c-danger);
   --color-info: var(--c-info);
 
-  --font-body: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-heading: var(--font-quicksand), ui-sans-serif, system-ui, sans-serif;
+  /* --font-body: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif; */
+  /* --font-heading: var(--font-quicksand), ui-sans-serif, system-ui, sans-serif; */
+    --font-body: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
 }
 
 @layer base {

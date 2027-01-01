@@ -60,7 +60,7 @@ export default async function PortfolioPage({ searchParams }: { searchParams: Se
 
   return (
     <>
-      <PageHeader title="Our Portfolio" subtitle="Real websites and apps we have built for real businesses." />
+      
 
       <section className="py-12 sm:py-16">
         <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
